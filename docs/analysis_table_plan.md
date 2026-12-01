@@ -154,8 +154,10 @@ between cues only.
   first fixation durations are centred on that participant's own mean, then averaged over the
   readers who fixated the token. This is possible because every predictor describes the token and
   none varies between readers.
-- **Model:** linear regression on the token means, weighted by the number of readers who fixated
-  the token, with a random intercept per word (`swow_node`). Continuous predictors standardised.
+- **Model (changed 2026-12-01):** linear mixed model on the token means with a random intercept per
+  word (`swow_node`), **unweighted**: `statsmodels`' `MixedLM` does not accept observation weights.
+  Every token counts equally; the minimum of 3 fixating readers is the protection against noisy
+  means. Continuous predictors standardised.
   Skipping: the share of readers who skipped the token, as a binomial model.
 - **Tooling:** Python with `statsmodels`
 - **Limitation:** the result generalises across words, not across readers, and cannot show whether
@@ -175,7 +177,14 @@ between cues only.
   the communities, the direct association strength, and matching GECO words to SWOW. Set in
   `src/semfields/config.py` (`SWOW_RESPONSES`); switching to R123 means changing that line and
   rerunning the scripts from 02 on.
-- **Direct association strength:** the direction is still open.
+- **Direct association strength:** previous word (cue) -> current word (response), R1. 0 if the
+  previous word never elicited the current one.
+- **Degree:** the word's in-degree in the R1 network, i.e. the number of cues that elicited it.
+  In-degree, because words that are only SWOW responses have no outgoing edges.
+- **Communities until stage 2 delivers:** a provisional partition (Louvain on the undirected R1 cue
+  graph, resolution 1, seed 0), built by `scripts/05_switch_variable.py --provisional` into
+  `data/interim/communities/partition_en.parquet` and marked PROVISIONAL in its `source` column.
+  The analysis only reads that file, so stage 2's partition replaces it without code changes.
 - **Missing rows:** about 2% of the expected monolingual rows are absent from GECO's reading data.
   This is stated in the report and not investigated further.
 - What is still undecided is listed under "Open questions" at the end of this document.
@@ -199,9 +208,197 @@ The numbers in the two results sections above were computed with adverbs as cont
 - Analysis table: 424,823 rows, 18,325 tokens, 3,370 distinct SWOW nodes (17,461 tokens are cues,
   864 responses only). Monolinguals: 251,506 rows.
 
+## Results of `05_switch_variable.py` (2026-12-01, provisional partition)
+
+- Provisional partition: 12,217 cues in 26 communities (largest 1,148 words, median 417). Only cues
+  get a community, so the 864 response-only tokens drop out until stage 2 decides how to label them.
+- 17,461 content-word tokens have a community. 4,740 of them are the first such word in their
+  sentence and have no switch value; 12,721 pairs remain.
+- Stay rate 9.0% (1,151 pairs), against about 6.5% for a random grouping with the same community
+  sizes. Only 27 pairs are repetitions.
+- Stays and direct association overlap strongly: in 26% of stays the previous word directly elicits
+  the current one, against 4.6% of switches. Controlling for association strength will absorb part
+  of any switch effect.
+- Stay words are also less surprising (5.9 vs 7.0 bits), so surprisal must be in the model.
+
+## Results of `06_token_outcomes.py` (2026-12-01, monolinguals, provisional partition)
+
+Per-token outcomes (`src/semfields/analysis/outcomes.py`), written with the switch predictors to
+`data/processed/model_en.parquet`:
+
+- A reader's row is valid when the token was fixated in first pass and `ffd` is inside 80–1000 ms.
+  The same valid rows are used for gaze duration (no separate gaze-duration cut-off).
+- `log_ffd_c` / `log_gd_c`: log(ms) minus the reader's mean log(ms) over all their valid rows,
+  averaged over the token's valid readers. Null when fewer than 3 valid readers.
+- Skipping: `n_skipped` out of `n_readers` (all readers with a row, outliers included).
+- 12,721 tokens with a previous content word; each has 13–14 monolingual readers (some rows are
+  missing in GECO) and on average 8.3 valid readers.
+- First fixation / gaze duration models: 12,424 tokens (297 with fewer than 3 valid readers are
+  dropped). Skipping model: all 12,721.
+- Raw comparison, before any controls: stays vs switches differ by under 1% in log first fixation
+  (-0.018 vs -0.011) and gaze duration (-0.032 vs -0.025); skip rates 38.6% vs 38.0%.
+- Over tokens, log gaze duration correlates with surprisal (0.25), Zipf (-0.28) and length (0.30);
+  log first fixation more weakly (0.17, -0.13, 0.08). Association strength barely correlates with
+  either (-0.03, -0.04).
+
+## Results of `07_fit_models.py` (2026-12-01, monolinguals, provisional partition)
+
+Model choices made while fitting (`src/semfields/analysis/models.py`):
+
+- In-degree is entered as log(degree + 1), standardised: raw in-degree runs from 0 to about 1,000
+  (median 62).
+- `freq_missing` is not a predictor: only 5 of the 12,721 tokens are missing in SUBTLEX-UK.
+- Duration models: statsmodels' default optimiser (lbfgs) stopped at a zero word variance with an
+  infinite likelihood, and bfgs did not converge for gaze duration. Each model is now fitted with
+  Powell and Nelder-Mead, and the script stops unless both converge to the same likelihood and
+  fixed effects. The remaining "MLE may be on the boundary" warning comes from the small word
+  variance (0.001); it is not zero.
+- Skipping: binomial GLM on the counts (n_skipped out of n_readers) with standard errors clustered by
+  SWOW word, because statsmodels has no frequentist binomial mixed model. Pearson chi² / df is about
+  1.6 (overdispersion); the clustered standard errors allow for it.
+
+Results (coefficients for continuous predictors are per standard deviation; all in
+`results/tables/models_en.csv`):
+
+| outcome | switch | 95% CI | p |
+|---|---|---|---|
+| log first fixation (12,424 tokens) | -0.09% | -1.0% to +0.8% | 0.85 |
+| log gaze duration (12,424 tokens) | -0.38% | -1.5% to +0.7% | 0.50 |
+| skipping (12,721 tokens) | odds ratio 1.004 | 0.96 to 1.05 | 0.85 |
+
+- No switch effect on any outcome with the provisional partition. The intervals rule out effects
+  larger than about 1% on first fixation and 1.5% on gaze duration.
+- Repetition and association strength have no effect either (repetition rests on 27 pairs).
+- The controls behave as expected: surprisal slows first fixation (+2.0% per SD) and gaze duration
+  (+2.6%) and lowers skipping; frequency speeds reading (-0.9% / -1.7%) and raises skipping;
+  length lengthens gaze duration (+3.9%) and strongly lowers skipping, but not first fixation.
+- Higher in-degree speeds reading a little (-0.6% / -0.7%) beyond frequency.
+- These are hypothesis-1 results on placeholder communities. They must be rerun on stage 2's
+  partition before they are reported.
+
+## Results of `08_model_checks.py` (2026-12-01, monolinguals, provisional partition)
+
+- Collinearity is no problem: all variance inflation factors are below 2 (highest Zipf, 1.93).
+  `surprisal_context` and `surprisal_sentence` correlate at 0.83.
+- Residuals are close to normal (skew -0.15 / 0.09, excess kurtosis about 0.5) with no pattern
+  against the fitted values (`results/figures/model_residuals_en.png`); only 4 and 6 tokens lie
+  beyond 4 SD.
+- The word intercepts are small (SD 0.007 and 0.011 against residual SD 0.14 and 0.17): once
+  frequency, length and degree are in, repeated tokens of a word differ little from each other.
+- The switch coefficient stays near zero in every variant (`results/tables/model_checks_switch_en.csv`):
+  without association strength, with sentence-only surprisal, weighted by the number of valid
+  readers, and with at least 5 valid readers. All p > 0.36; largest estimate -0.5% (gaze duration,
+  weighted).
+
+## Same-class models: `09_same_class_models.py` (decided and run 2026-12-01, provisional partition)
+
+Decision: besides the all-classes model, fit hypothesis 1 within one word class. A noun is compared
+with the previous noun in its sentence, a verb with the previous verb; words of other classes in
+between are skipped (`build_switch_table(..., same_pos=True)`). Reason: pairs of the same class
+stay in one community more often, and mixed pairs (noun -> verb ...) add switches that say little
+about topic. Predictors are standardised within each class. Exploratory: decided after the
+all-classes model showed no effect.
+
+| | noun -> noun | verb -> verb |
+|---|---|---|
+| pairs (tokens) | 3,682 | 3,622 |
+| stay rate (random grouping of the same sizes) | 9.5% (5.0%) | 12.0% (10.6%) |
+| previous word elicits current | 8.6% | 3.1% |
+| median distance to the previous word | 4 tokens | 5 tokens |
+| switch, log first fixation | **+1.9%** (95% CI +0.1 to +3.7%, p = 0.036) | -0.1% (p = 0.90) |
+| switch, log gaze duration | +0.1% (p = 0.93) | -0.3% (p = 0.77) |
+| switch, skipping (odds ratio) | 0.94 (p = 0.24) | 1.02 (p = 0.58) |
+
+- For verbs the communities barely beat a random grouping (12.0% vs 10.6%), so the verb test has
+  little to work with; verbs gather in a few large communities.
+- Nouns: a switch lengthens first fixation by about 2%, in the predicted direction. The effect is
+  fragile: p = 0.036 is one of six tests (would not survive a Bonferroni correction, 0.05/6),
+  it rests on 349 stays, gaze duration does not show it, and it shrinks in the checks:
+  without association strength +1.6% (p = 0.056), sentence surprisal +1.9% (p = 0.035), weighted
+  by readers +1.6% (p = 0.053), at least 5 valid readers +1.5% (p = 0.11), previous noun at most
+  3 tokens back +1.4% (p = 0.27).
+- Reading: a hint worth testing on stage 2's partition (and with the permutation test), not a result.
+
+## Hypothesis 2: `10_permutation_test.py` (2026-12-01, provisional partition, 10,000 permutations)
+
+Method (`src/semfields/analysis/permutation.py`): fit the controls-only least-squares model once
+(repetition, surprisal, frequency, length, association strength, log in-degree); statistic = mean
+residual of switches minus stays. Null: shuffle the community labels over all 12,217 partition
+words (same number and sizes of communities), recompute every switch, recompute the statistic.
+One-sided p (switches slower), +1 correction. Least squares instead of the mixed model keeps
+10,000 refits cheap; the word intercepts are tiny (step 5), so little is lost.
+
+| tokens | outcome | switch effect after controls | p (one-sided) |
+|---|---|---|---|
+| all classes | first fixation | -0.0011 | 0.58 |
+| all classes | gaze duration | -0.0044 | 0.74 |
+| noun -> noun | first fixation | +0.0163 | 0.050 |
+| noun -> noun | gaze duration | +0.0013 | 0.45 |
+| verb -> verb | first fixation | +0.0002 | 0.49 |
+| verb -> verb | gaze duration | -0.0007 | 0.51 |
+
+- The real communities group neighbouring words far more than random partitions do: stay rate 9.1%
+  vs 5.1% (all classes), 9.5% vs 5.4% (nouns), 12.0% vs 5.4% (verbs); p < 0.001 in all three.
+  So the partition does capture something about the text.
+- But it does not predict reading times better than a random partition, except the noun first
+  fixation effect at exactly the 0.05 border. The permutation test agrees with the mixed model
+  (p = 0.036): a weak hint for nouns, nothing for verbs or all classes.
+- Verbs' stay rate beats random partitions (12.0% vs 5.4%) much more than it beats a random grouping
+  of the communities the verbs actually use (10.6%, script 09): the shuffle spreads verbs over all
+  communities, while the real partition gathers them in a few. Part of what the communities capture
+  is word class, not topic.
+- Figure: `results/figures/permutation_en.png`.
+
+## Variant: look back across sentences, `11_context_scope.py` (2026-12-01, provisional partition)
+
+Decision: in a variant, the previous content word may lie anywhere earlier in the same part of the
+novel (across sentence and screen boundaries; the context unit of `surprisal_context`), so the first
+content word of a sentence keeps its switch value (`build_switch_table(..., scope="part")`).
+`new_sentence` (previous word in an earlier sentence) is added as a control. Same models and
+permutation test (10,000 random partitions) as the sentence analysis.
+
+| tokens | pairs (sentence scope) | across a sentence | switch, first fixation | switch, gaze duration | permutation p (first fixation) |
+|---|---|---|---|---|---|
+| all classes | 17,457 (12,721) | 27% | -0.1% (p = 0.75) | -0.5% (p = 0.31) | 0.60 |
+| noun -> noun | 7,011 (3,682) | 48% | +1.2% (95% CI -0.1 to +2.6%, p = 0.069) | -0.1% (p = 0.92) | 0.052 |
+| verb -> verb | 7,662 (3,622) | 53% | -0.3% (p = 0.59) | -0.1% (p = 0.91) | 0.65 |
+
+- 37% more pairs overall; noun and verb pairs nearly double.
+- The noun first-fixation effect does not grow with the extra data: +1.2% instead of +1.9%, the
+  interval now includes zero, the permutation p is 0.052. Skipping still shows nothing
+  (odds ratios 0.97–1.02).
+- So the extra power does not turn the noun hint into a result. One reading: a switch across a
+  sentence boundary matters less (the reader expects new content at a new sentence), which dilutes
+  the effect. Tested below.
+
+## Switch x sentence boundary: `12_switch_boundary_interaction.py` (2026-12-01, provisional partition)
+
+The models of script 11 plus the interaction `switch:new_sentence`, giving the switch effect within
+a sentence and across a sentence boundary separately, and a test of their difference.
+
+| tokens | outcome | within a sentence | across a boundary | difference p |
+|---|---|---|---|---|
+| all classes | first fixation | -0.2% (p = 0.73) | -0.0% (p = 0.96) | 0.89 |
+| all classes | gaze duration | -0.6% (p = 0.34) | -0.4% (p = 0.69) | 0.88 |
+| noun -> noun | first fixation | +1.5% (95% CI -0.2 to +3.3%, p = 0.078) | +0.8% (p = 0.39) | 0.58 |
+| noun -> noun | gaze duration | -0.1% (p = 0.94) | -0.1% (p = 0.95) | 1.00 |
+| verb -> verb | first fixation | -0.0% (p = 0.99) | -0.6% (p = 0.45) | 0.60 |
+| verb -> verb | gaze duration | -0.2% (p = 0.86) | +0.0% (p = 0.99) | 0.89 |
+
+- Stay rates are about the same within and across sentences (nouns 9.5% vs 8.4%, verbs 12.0% vs
+  12.8%), so the communities do not track sentence-level topic shifts either.
+- The noun first-fixation effect is somewhat larger within sentences (+1.5%) than across (+0.8%),
+  as the dilution idea predicts, but the difference is far from significant (p = 0.58). Within
+  sentences it is +1.5% here vs +1.9% in script 09: here all predictors are standardised over the
+  larger token set and `new_sentence` is in the model.
+- Conclusion: the dilution explanation is not supported. There is no evidence that a switch's effect
+  depends on the sentence boundary, and no robust switch effect in any variant with the
+  provisional partition.
+
 ## Open questions
 
-Communities (stage 2)
+Communities (stage 2). The numbers below were measured on R123. With R1, Louvain at resolution 1
+gives 26 communities, and response-only words are 4.5% of content-word tokens.
 
 1. **Louvain resolution.** Default resolution gives 15 communities, resolution 3 gives 81. Which
    one is used for the main analysis? It should be fixed before looking at reading times (by
@@ -216,7 +413,4 @@ Communities (stage 2)
 4. **Directed or undirected.** Louvain runs on both. The directed cue graph gave the same number of
    communities at default resolution (15).
 
-Switch variable and model (stage 3 and 4)
-
-5. **Direction of the direct association strength.** Previous word to current word, the reverse, or
-   the larger of the two? (R1 strengths are decided.)
+Switch variable and model (stage 3 and 4): none open at the moment.
