@@ -108,6 +108,9 @@ between cues only.
 - Community detection: **Louvain** (`louvain_communities`) is the method for stage 2. It runs on the
   undirected and the directed cue graph in under a minute. Default resolution gives 15 communities
   (Q = 0.39), resolution 3 gives 81 (Q = 0.36), so resolution has to be tuned.
+- Proposed 2026-12-10: Leiden in `igraph` for the final partitions (same objective as Louvain,
+  connected communities, under a second per run); see "Stage 2: partition variants" below.
+  `networkx` stays for the descriptive metrics of stage 1.
 - Rejected: `greedy_modularity_communities` did not finish on the cue graph within 25 minutes.
   Label propagation (`asyn_lpa_communities`, `fast_label_propagation_communities`) puts all 12,217
   cues into one community on the full graph; it only splits the graph after thinning to
@@ -395,10 +398,87 @@ a sentence and across a sentence boundary separately, and a test of their differ
   depends on the sentence boundary, and no robust switch effect in any variant with the
   provisional partition.
 
+## Stage 2: partition variants, `04b_build_partitions.py` (2026-12-10, R1)
+
+Proposal, not yet agreed: it replaces the provisional partition and answers the open questions
+below with data. Nothing here uses reading times, and scripts 05-12 have not been rerun on it yet.
+
+Method (`src/semfields/communities/detect.py`): the same cue graph as the provisional partition
+(R1, cues only, undirected with both directions added), but **Leiden** in `igraph` instead of
+Louvain in `networkx`. Same objective (modularity with resolution γ); Leiden's communities are
+always connected and a run takes under a second, so every resolution is run 30 times. The run with
+the highest modularity is the partition; the other runs give each word's `stability` (share of its
+community companions it keeps in another run). Infomap on the directed graph is the second method
+(best of 10 runs by code length). Seeds are fixed: a rerun reproduces the files exactly.
+
+| variant | communities | median size | Q | ARI between runs | median stability | words with stability < 0.5 |
+|---|---|---|---|---|---|---|
+| `leiden_g1` | 24 | 506 | 0.530 | 0.68 | 0.76 | 20% |
+| `leiden_g1.5` | 43 | 252 | 0.522 | 0.67 | 0.73 | 20% |
+| `leiden_g2` | 57 | 219 | 0.515 | 0.75 | 0.80 | 18% |
+| `leiden_g3` | 91 | 130 | 0.504 | 0.77 | 0.83 | 12% |
+| `leiden_g4` | 123 | 94 | 0.495 | 0.78 | 0.86 | 10% |
+| `leiden_g6` | 176 | 63 | 0.482 | 0.82 | 0.89 | 8% |
+| `infomap` | 697 | 12 | 0.433 | 0.84 | 0.93 | 8% |
+
+All of it in `results/tables/partitions_en.csv`, figure `results/figures/partitions_en.png`; the
+typical words of every community are in `results/tables/partition_fields_en.csv` (`leiden_g2`:
+"food, bread, cheese, eat", "water, fish, boat, sea", "money, poor, store, bank", ...).
+
+- **No natural resolution.** The number of communities grows steadily with γ and Q falls slowly
+  (0.53 to 0.48); there is no plateau. The resolution is a choice.
+- **The coarse partitions are the least reproducible.** At γ = 1 and 1.5 two runs agree with
+  ARI 0.67-0.68 and a fifth of the words has no stable community; from γ = 2 on agreement is
+  about 0.75 or higher.
+- **The provisional partition is not one of these.** It agrees with `leiden_g1` at ARI 0.46, less
+  than two Leiden runs agree with each other (0.68). Its results cannot be assumed to carry over.
+- **R1 vs R123** (same settings, `results/tables/partitions_en_R123.csv`): R1 gives more modular and
+  more reproducible partitions at every setting (γ = 1: Q 0.53 vs 0.44, ARI 0.68 vs 0.61; Infomap:
+  ARI 0.84 vs 0.74) and more communities (24 vs 14 at γ = 1). This supports the choice of R1.
+- `notebooks/community_robustness.ipynb` now uses the SWOW setting of `config.py` (it had R123
+  hard-coded) and was rerun with R1; its conclusions are unchanged.
+
+**Response-only words** (`assign_response_only`): each word that is a SWOW response only gets the
+community whose cues named it most (summed association strength). Of the 52,453 such words in R1,
+35,854 were named by a single cue, so their assignment rests on one response; 16,599 were named by
+two or more cues (median `support` 0.51: half of their incoming strength comes from the chosen
+community). The partition files hold all of them with `role = response_only`, `support` and
+`n_cues`; `--use <variant> --response-only` keeps those named by at least two cues.
+
+## WordNet check: `04c_validate_partitions.py` (2026-12-10, R1)
+
+External check that does not involve reading times (`src/semfields/communities/validate.py`).
+11,913 of the 12,217 cues (97.5%) are in WordNet: 7,401 nouns, 2,278 adjectives, 2,008 verbs,
+226 adverbs (dominant word class by WordNet's sense counts). Nouns and verbs have a supersense
+("noun.food", "verb.motion"; 25 and 15 categories). NMI rises with the number of communities even
+for random groupings, so it is reported above the NMI of the same partition with shuffled labels.
+Lift = how much more often two words of one community share the category than two random words.
+
+| variant | communities | noun supersense: NMI above chance | lift | verb supersense: NMI above chance | lift | word class: NMI above chance | lift |
+|---|---|---|---|---|---|---|---|
+| `leiden_g1` | 24 | 0.186 | 2.1 | 0.150 | 1.8 | 0.042 | 1.08 |
+| `leiden_g2` | 57 | 0.194 | 2.6 | 0.157 | 2.2 | 0.042 | 1.15 |
+| `leiden_g4` | 123 | 0.190 | 2.8 | 0.164 | 2.7 | 0.045 | 1.18 |
+| `leiden_g6` | 176 | 0.192 | 3.0 | 0.163 | 2.9 | 0.051 | 1.20 |
+| `infomap` | 697 | 0.164 | 3.3 | 0.134 | 3.7 | 0.062 | 1.29 |
+
+All variants in `results/tables/partition_wordnet_en.csv`, figure
+`results/figures/partition_wordnet_en.png`.
+
+- **The communities follow meaning.** Two nouns of one community share their WordNet supersense
+  2 to 3 times as often as two random nouns, and their WordNet path similarity is higher inside a
+  community (0.087-0.110) than across communities (0.079).
+- **WordNet does not single out a resolution either.** Chance-corrected NMI is flat over the Leiden
+  resolutions (0.19 for nouns) and somewhat lower for Infomap; the lift grows steadily with finer
+  partitions. So WordNet cannot settle open question 1.
+- **Word class plays a small part.** Two words of one community have the same word class in
+  49-58% of pairs against 45% overall (lift 1.1-1.3). The communities are mainly topical, but not
+  free of word class, which fits the verb result of script 10.
+
 ## Open questions
 
-Communities (stage 2). The numbers below were measured on R123. With R1, Louvain at resolution 1
-gives 26 communities, and response-only words are 4.5% of content-word tokens.
+Communities (stage 2). The numbers in the four questions were measured on R123. The R1 numbers are
+in the two sections above; a proposal for each question follows the list.
 
 1. **Louvain resolution.** Default resolution gives 15 communities, resolution 3 gives 81. Which
    one is used for the main analysis? It should be fixed before looking at reading times (by
@@ -412,5 +492,19 @@ gives 26 communities, and response-only words are 4.5% of content-word tokens.
    threshold?
 4. **Directed or undirected.** Louvain runs on both. The directed cue graph gave the same number of
    communities at default resolution (15).
+
+Proposals (2026-12-10, to be agreed):
+
+- *Proposal for 1:* report three partitions fixed now, before any of them is used on reading times:
+  `leiden_g2` (57 fields, the coarsest reproducible one), `leiden_g4` (123) and `infomap` (697,
+  other method, uses direction). Neither stability nor WordNet justifies a single one.
+- *Proposal for 2:* main analysis on cues only, as so far; as a robustness check add the
+  response-only words named by at least two cues.
+- *Proposal for 3:* no thinning. R1 is already the sparse network (387k instead of 1.07M cue-cue
+  edges) and reaches Q = 0.53 unthinned; thinning was not examined on R1.
+- *Proposal for 4:* Leiden on the undirected graph, with Infomap as the variant that uses direction.
+- Not yet done: rerun scripts 05-12 for each of the three partitions
+  (`04b_build_partitions.py --use <variant>`), and decide on the context-window switch variable
+  that `community_robustness.ipynb` suggests.
 
 Switch variable and model (stage 3 and 4): none open at the moment.

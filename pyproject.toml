@@ -10,6 +10,7 @@ dependencies = [
     "networkx>=3.7",
     "nl-core-news-lg",
     "nl-core-news-sm",
+    "nltk>=3.9",
     "polars>=2.1.0",
     "pymovements>=0.28.0",
     "spacy>=3.8.18",

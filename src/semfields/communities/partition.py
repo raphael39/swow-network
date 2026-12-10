@@ -1,13 +1,19 @@
 """The community partition used by the analysis: one community label per SWOW word.
 
-The analysis reads the partition from one file (`PARTITION_FILE`, columns `swow_node`,
-`community`, `source`), so stage 2 can replace it without touching the analysis code.
+The analysis reads the *active* partition from one file (`PARTITION_FILES[language]`, columns
+`swow_node`, `community`, `source`), so stage 2 can replace it without touching the analysis code.
 
-Until stage 2 delivers its partition, `build_provisional_partition` writes a placeholder:
-Louvain on the undirected cue graph at default resolution. It is marked as provisional
-in the `source` column and must not be used for the final results.
+Stage 2 (`semfields.communities.detect`, run by `scripts/04b_build_partitions.py`) writes several
+*variants* next to it (`partition_en_<variant>.parquet`, e.g. `leiden_g2`, `infomap`). `activate`
+copies one of them to the active file; the analysis scripts from 05 on then use it.
+
+`build_provisional_partition` writes a placeholder (Louvain on the undirected cue graph at default
+resolution). It is marked as provisional in the `source` column and must not be used for the final
+results.
 """
 from __future__ import annotations
+
+from pathlib import Path
 
 import networkx as nx
 import polars as pl
@@ -18,6 +24,45 @@ from semfields.paths import INTERIM_DIR
 
 PARTITION_DIR = INTERIM_DIR / "communities"
 PARTITION_FILES = {"English": PARTITION_DIR / "partition_en.parquet"}
+LANGUAGE_CODES = {"English": "en", "Dutch": "nl"}
+
+
+def partition_file(language: str = "English", variant: str | None = None) -> Path:
+    """File of a stage-2 variant ("leiden_g2", "infomap", ...); without `variant`, the active partition."""
+    code = LANGUAGE_CODES[language]
+    return PARTITION_DIR / (f"partition_{code}_{variant}.parquet" if variant else f"partition_{code}.parquet")
+
+
+def variants(language: str = "English") -> list[str]:
+    """Names of the stage-2 variants on disk."""
+    prefix = f"partition_{LANGUAGE_CODES[language]}_"
+    return sorted(f.stem.removeprefix(prefix) for f in PARTITION_DIR.glob(f"{prefix}*.parquet"))
+
+
+def save_partition(partition: pl.DataFrame, language: str, variant: str) -> Path:
+    """Write a stage-2 variant; returns its file."""
+    file = partition_file(language, variant)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    partition.write_parquet(file)
+    return file
+
+
+def activate(language: str, variant: str, response_only: bool = False, min_cues: int = 1) -> pl.DataFrame:
+    """Make `variant` the active partition, i.e. the one the analysis reads.
+
+    By default only the cues are kept, as in the provisional partition. With `response_only` the
+    words that are SWOW responses only are kept too, if at least `min_cues` cues named them.
+    """
+    partition = load_partition(language, variant)
+    keep = pl.col("role") == "cue"
+    if response_only:
+        keep = keep | ((pl.col("role") == "response_only") & (pl.col("n_cues") >= min_cues))
+        note = f"; response-only words named by >= {min_cues} cue(s) assigned"
+    else:
+        note = "; cues only"
+    partition = partition.filter(keep).with_columns(source=pl.col("source") + pl.lit(note))
+    partition.write_parquet(partition_file(language))
+    return partition
 
 
 def cue_graph(strength: pl.DataFrame) -> nx.Graph:
@@ -54,12 +99,13 @@ def build_provisional_partition(language: str = "English", resolution: float = 1
     return partition
 
 
-def load_partition(language: str = "English") -> pl.DataFrame:
-    """The current partition (`swow_node`, `community`, `source`)."""
-    file = PARTITION_FILES[language]
+def load_partition(language: str = "English", variant: str | None = None) -> pl.DataFrame:
+    """The active partition (`swow_node`, `community`, `source`), or the stage-2 `variant`."""
+    file = partition_file(language, variant)
     if not file.exists():
         raise FileNotFoundError(
-            f"No partition at {file}. Put stage 2's partition there, or create a provisional one with "
+            f"No partition at {file}. Build the stage-2 variants with scripts/04b_build_partitions.py and "
+            "activate one with its --use option, or create a provisional partition with "
             "semfields.communities.partition.build_provisional_partition().",
         )
     return pl.read_parquet(file)

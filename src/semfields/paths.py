@@ -13,6 +13,7 @@ MECO_DIR = DATA_DIR / "meco"
 SWOW_EN_DIR = DATA_DIR / "swow" / "SWOW-EN18"
 SWOW_NL_DIR = DATA_DIR / "swow" / "SWOW-NL"
 FREQUENCY_DIR = DATA_DIR / "frequency"
+WORDNET_DIR = DATA_DIR / "wordnet"   # NLTK's WordNet corpus, downloaded on first use
 
 # Derived data
 INTERIM_DIR = DATA_DIR / "interim"      # cleaned, cached versions of raw data

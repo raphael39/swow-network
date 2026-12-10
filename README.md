@@ -23,7 +23,7 @@ swow-network/
 │   ├── paths.py               all paths in one place
 │   ├── eyetracking/geco.py    stage 0: GECO loading
 │   ├── network/               stage 1: build + describe SWOW graphs, null models
-│   ├── communities/           stage 2: Louvain
+│   ├── communities/           stage 2: Leiden / Infomap partitions, WordNet check
 │   ├── text/                  stage 3: tokenise/lemmatise GECO, map to communities, switch variable
 │   └── analysis/              stage 4: mixed models, random-partition baseline
 ├── scripts/                   numbered, runnable pipeline steps (01_load_geco.py, ...)
@@ -55,6 +55,7 @@ Keep the folder and file names below, because the code looks for them.
 | SWOW-NL | manual: same page | `data/swow/SWOW-NL/` |
 | SUBTLEX-UK | manual: [Nottingham search page](https://shiny.psychology.nottingham.ac.uk/lpzwjv/SUBTLEX-UK/) (links to the compressed files) | `data/frequency/` |
 | SUBTLEX-NL | manual: [OSF](https://osf.io/3d8cx/wiki) (the version with Zipf values and POS) | `data/frequency/` |
+| WordNet | automatic: `scripts/04c_validate_partitions.py` downloads it with NLTK (about 10 MB) | `data/wordnet/` |
 
 **SWOW-EN.** Unpack the archive so that this file exists:
 `data/swow/SWOW-EN18/strength.SWOW-EN.R1.20180827.csv`. The code uses the `strength.*` files:
@@ -126,6 +127,36 @@ Finally join the tokens with the readers:
 
 This writes `data/processed/analysis_en.parquet`: one row per participant x content-word token
 that is a SWOW node, with `ffd`, `gd`, `trt`, `skip`, surprisal and frequency.
+
+### Stage 2: the communities (semantic fields)
+
+These two steps need only the SWOW data, so they can be run before or independently of 01-04:
+
+```bash
+.venv/Scripts/python.exe scripts/04b_build_partitions.py
+.venv/Scripts/python.exe scripts/04c_validate_partitions.py
+```
+
+`04b` builds the partition variants of the SWOW cue network: Leiden at several resolutions
+(`leiden_g1` ... `leiden_g6`) and Infomap on the directed network (`infomap`). Each variant is the
+best of several runs and is written to `data/interim/communities/partition_en_<variant>.parquet`
+with one row per SWOW word: `community`, `role` (cue / response_only), `stability` (how constantly
+a cue stays with the same words over the runs), and for words that are SWOW responses only the
+`support` of their assignment. Summary: `results/tables/partitions_en.csv`; typical words of every
+community: `results/tables/partition_fields_en.csv`. The seeds are fixed, so the same `igraph`
+version gives the same partitions on every machine.
+
+`04c` compares every variant with WordNet's word classes and supersenses
+(`results/tables/partition_wordnet_en.csv`).
+
+The analysis (scripts 05-12) reads one *active* partition. Choose it with
+
+```bash
+.venv/Scripts/python.exe scripts/04b_build_partitions.py --use leiden_g2
+```
+
+(add `--response-only` to keep the response-only words named by at least two cues), then rerun
+the scripts from `05_switch_variable.py` on, without `--provisional`.
 
 In a notebook in `notebooks/`:
 
