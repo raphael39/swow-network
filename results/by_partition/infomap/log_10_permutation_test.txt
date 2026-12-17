@@ -1,0 +1,9 @@
+partition: Infomap directed, best of 10 runs; SWOW R1 cue graph; igraph 1.0.0; cues only; 10,000 random partitions per test
+all classes   log_ffd_c: effect -0.0012 (null -0.0004 ± 0.0138), p one-sided 0.5260; stay rate 0.019 vs random 0.005 (p 0.0001)
+all classes   log_gd_c: effect -0.0021 (null -0.0004 ± 0.0165), p one-sided 0.5461; stay rate 0.019 vs random 0.005 (p 0.0001)
+noun -> noun  log_ffd_c: effect +0.0117 (null -0.0000 ± 0.0143), p one-sided 0.2066; stay rate 0.036 vs random 0.009 (p 0.0001)
+noun -> noun  log_gd_c: effect +0.0100 (null +0.0001 ± 0.0174), p one-sided 0.2840; stay rate 0.036 vs random 0.009 (p 0.0001)
+verb -> verb  log_ffd_c: effect -0.0079 (null -0.0001 ± 0.0154), p one-sided 0.7005; stay rate 0.017 vs random 0.008 (p 0.0001)
+verb -> verb  log_gd_c: effect -0.0054 (null -0.0001 ± 0.0185), p one-sided 0.6135; stay rate 0.017 vs random 0.008 (p 0.0001)
+-> /home/claude/swow-network/results/tables/permutation_en.csv
+-> /home/claude/swow-network/results/figures/permutation_en.png

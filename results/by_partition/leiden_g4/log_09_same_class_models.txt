@@ -1,0 +1,35 @@
+
+##### NOUN -> NOUN: 3,682 pairs, 1,085 words; stay rate 0.062 (random grouping ~0.018); previous elicits current 8.6%; repetitions 22; median words back 4
+
+##### VERB -> VERB: 3,622 pairs, 939 words; stay rate 0.036 (random grouping ~0.030); previous elicits current 3.1%; repetitions 19; median words back 5
+shape: (18, 10)
+┌──────┬───────────┬──────┬─────────────────────┬───┬────────┬─────────┬─────────┬─────────┐
+│ pos  ┆ outcome   ┆ n    ┆ term                ┆ … ┆ p      ┆ ci_low  ┆ ci_high ┆ effect  │
+│ ---  ┆ ---       ┆ ---  ┆ ---                 ┆   ┆ ---    ┆ ---     ┆ ---     ┆ ---     │
+│ str  ┆ str       ┆ i32  ┆ str                 ┆   ┆ f64    ┆ f64     ┆ f64     ┆ f64     │
+╞══════╪═══════════╪══════╪═════════════════════╪═══╪════════╪═════════╪═════════╪═════════╡
+│ NOUN ┆ log_ffd_c ┆ 3617 ┆ switch              ┆ … ┆ 0.2707 ┆ -0.0101 ┆ 0.0358  ┆ 1.2981  │
+│ NOUN ┆ log_ffd_c ┆ 3617 ┆ surprisal_context_z ┆ … ┆ 0.0000 ┆ 0.0175  ┆ 0.0278  ┆ 2.2926  │
+│ NOUN ┆ log_ffd_c ┆ 3617 ┆ assoc_strength_z    ┆ … ┆ 0.5258 ┆ -0.0036 ┆ 0.0071  ┆ 0.1731  │
+│ NOUN ┆ log_gd_c  ┆ 3617 ┆ switch              ┆ … ┆ 0.4783 ┆ -0.0179 ┆ 0.0382  ┆ 1.0192  │
+│ NOUN ┆ log_gd_c  ┆ 3617 ┆ surprisal_context_z ┆ … ┆ 0.0000 ┆ 0.0247  ┆ 0.0373  ┆ 3.1499  │
+│ NOUN ┆ log_gd_c  ┆ 3617 ┆ assoc_strength_z    ┆ … ┆ 0.4479 ┆ -0.0040 ┆ 0.0091  ┆ 0.2535  │
+│ NOUN ┆ skipping  ┆ 3682 ┆ switch              ┆ … ┆ 0.1742 ┆ -0.2238 ┆ 0.0405  ┆ 0.9124  │
+│ NOUN ┆ skipping  ┆ 3682 ┆ surprisal_context_z ┆ … ┆ 0.0057 ┆ -0.0660 ┆ -0.0112 ┆ 0.9621  │
+│ NOUN ┆ skipping  ┆ 3682 ┆ assoc_strength_z    ┆ … ┆ 0.6707 ┆ -0.0316 ┆ 0.0204  ┆ 0.9944  │
+│ VERB ┆ log_ffd_c ┆ 3518 ┆ switch              ┆ … ┆ 0.7656 ┆ -0.0330 ┆ 0.0243  ┆ -0.4345 │
+│ VERB ┆ log_ffd_c ┆ 3518 ┆ surprisal_context_z ┆ … ┆ 0.0000 ┆ 0.0068  ┆ 0.0187  ┆ 1.2805  │
+│ VERB ┆ log_ffd_c ┆ 3518 ┆ assoc_strength_z    ┆ … ┆ 0.7295 ┆ -0.0041 ┆ 0.0059  ┆ 0.0886  │
+│ VERB ┆ log_gd_c  ┆ 3518 ┆ switch              ┆ … ┆ 0.9133 ┆ -0.0357 ┆ 0.0319  ┆ -0.1875 │
+│ VERB ┆ log_gd_c  ┆ 3518 ┆ surprisal_context_z ┆ … ┆ 0.0000 ┆ 0.0087  ┆ 0.0229  ┆ 1.5944  │
+│ VERB ┆ log_gd_c  ┆ 3518 ┆ assoc_strength_z    ┆ … ┆ 0.7531 ┆ -0.0050 ┆ 0.0069  ┆ 0.0950  │
+│ VERB ┆ skipping  ┆ 3622 ┆ switch              ┆ … ┆ 0.0191 ┆ 0.0305  ┆ 0.3432  ┆ 1.2054  │
+│ VERB ┆ skipping  ┆ 3622 ┆ surprisal_context_z ┆ … ┆ 0.9580 ┆ -0.0334 ┆ 0.0317  ┆ 0.9991  │
+│ VERB ┆ skipping  ┆ 3622 ┆ assoc_strength_z    ┆ … ┆ 0.4799 ┆ -0.0331 ┆ 0.0156  ┆ 0.9913  │
+└──────┴───────────┴──────┴─────────────────────┴───┴────────┴─────────┴─────────┴─────────┘
+NOUN log_ffd_c: switch 95% CI -1.00% to +3.65%
+NOUN log_gd_c: switch 95% CI -1.77% to +3.89%
+VERB log_ffd_c: switch 95% CI -3.24% to +2.46%
+VERB log_gd_c: switch 95% CI -3.50% to +3.24%
+-> /home/claude/swow-network/data/interim/geco/switch_same_pos_en.parquet
+-> /home/claude/swow-network/results/tables/models_same_class_en.csv

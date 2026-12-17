@@ -1,0 +1,16 @@
+SWOW responses: R1; partition: Leiden gamma=2, best of 30 runs; SWOW R1 cue graph; igraph 1.0.0; cues only
+12,217 words in 57 communities (largest 522, median 219)
+
+17,461 content-word tokens with a community -> /home/claude/swow-network/data/interim/geco/switch_en.parquet
+12,721 have a previous content word in their sentence (4,740 are the first one)
+switch rate 0.944; repetitions 27; previous word directly elicits current word in 6.5% of pairs
+stay rate: observed 0.056, random grouping of the same sizes ~0.030
+shape: (2, 6)
+┌────────┬───────┬────────────────┬──────────┬───────────┬──────────┐
+│ switch ┆ n     ┆ assoc_strength ┆ linked   ┆ surprisal ┆ zipf     │
+│ ---    ┆ ---   ┆ ---            ┆ ---      ┆ ---       ┆ ---      │
+│ i8     ┆ u32   ┆ f64            ┆ f64      ┆ f64       ┆ f64      │
+╞════════╪═══════╪════════════════╪══════════╪═══════════╪══════════╡
+│ 0      ┆ 715   ┆ 0.04576        ┆ 0.373427 ┆ 5.470504  ┆ 4.832968 │
+│ 1      ┆ 12006 ┆ 0.001334       ┆ 0.046477 ┆ 7.030568  ┆ 4.848849 │
+└────────┴───────┴────────────────┴──────────┴───────────┴──────────┘

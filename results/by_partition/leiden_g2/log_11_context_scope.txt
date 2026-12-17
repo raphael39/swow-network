@@ -1,0 +1,24 @@
+partition: Leiden gamma=2, best of 30 runs; SWOW R1 cue graph; igraph 1.0.0; cues only
+
+##### all classes: 17,457 pairs (27.1% across a sentence boundary), stay rate 0.055 (random grouping ~0.030), median words back 3
+  log_ffd_c: switch +0.52% (95% CI -0.54% to +1.61%), p 0.338; new_sentence +0.85%
+    permutation: p one-sided 0.2000; stay rate vs random partitions 0.055 vs 0.025
+  log_gd_c: switch -0.47% (95% CI -1.73% to +0.81%), p 0.469; new_sentence +2.71%
+    permutation: p one-sided 0.5979; stay rate vs random partitions 0.055 vs 0.025
+  skipping: switch odds ratio 1.000, p 0.995
+
+##### noun -> noun: 7,011 pairs (47.5% across a sentence boundary), stay rate 0.064 (random grouping ~0.028), median words back 6
+  log_ffd_c: switch +1.72% (95% CI +0.07% to +3.40%), p 0.041; new_sentence -0.63%
+    permutation: p one-sided 0.0643; stay rate vs random partitions 0.064 vs 0.033
+  log_gd_c: switch +1.54% (95% CI -0.47% to +3.60%), p 0.133; new_sentence -0.32%
+    permutation: p one-sided 0.1361; stay rate vs random partitions 0.064 vs 0.033
+  skipping: switch odds ratio 0.898, p 0.021
+
+##### verb -> verb: 7,662 pairs (52.7% across a sentence boundary), stay rate 0.061 (random grouping ~0.049), median words back 6
+  log_ffd_c: switch -1.19% (95% CI -2.78% to +0.43%), p 0.149; new_sentence -0.17%
+    permutation: p one-sided 0.8505; stay rate vs random partitions 0.061 vs 0.030
+  log_gd_c: switch -0.80% (95% CI -2.68% to +1.12%), p 0.411; new_sentence +1.12%
+    permutation: p one-sided 0.6982; stay rate vs random partitions 0.061 vs 0.030
+  skipping: switch odds ratio 1.055, p 0.192
+-> /home/claude/swow-network/results/tables/models_context_en.csv
+-> /home/claude/swow-network/results/tables/permutation_context_en.csv

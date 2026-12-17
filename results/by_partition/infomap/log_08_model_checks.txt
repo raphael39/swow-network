@@ -1,0 +1,51 @@
+variance inflation factors (duration models):
+shape: (7, 2)
+┌─────────────────────┬──────────┐
+│ term                ┆ vif      │
+│ ---                 ┆ ---      │
+│ str                 ┆ f64      │
+╞═════════════════════╪══════════╡
+│ switch              ┆ 1.718097 │
+│ repetition          ┆ 1.195324 │
+│ surprisal_context_z ┆ 1.273921 │
+│ zipf_frequency_z    ┆ 1.935546 │
+│ word_length_z       ┆ 1.54226  │
+│ assoc_strength_z    ┆ 1.543366 │
+│ log_degree_z        ┆ 1.429883 │
+└─────────────────────┴──────────┘
+correlation surprisal_context ~ surprisal_sentence: 0.827
+log_ffd_c main: done
+log_ffd_c no_assoc: done
+log_ffd_c sentence_surprisal: done
+log_ffd_c weighted, min5_readers: done
+log_gd_c main: done
+log_gd_c no_assoc: done
+log_gd_c sentence_surprisal: done
+log_gd_c weighted, min5_readers: done
+shape: (13, 8)
+┌───────────┬────────────────────┬──────────┬──────────┬────────┬────────┬─────────┬─────────┐
+│ outcome   ┆ variant            ┆ n_tokens ┆ estimate ┆ se     ┆ p      ┆ ci_low  ┆ ci_high │
+│ ---       ┆ ---                ┆ ---      ┆ ---      ┆ ---    ┆ ---    ┆ ---     ┆ ---     │
+│ str       ┆ str                ┆ i64      ┆ f64      ┆ f64    ┆ f64    ┆ f64     ┆ f64     │
+╞═══════════╪════════════════════╪══════════╪══════════╪════════╪════════╪═════════╪═════════╡
+│ log_ffd_c ┆ main               ┆ 12424    ┆ -0.0050  ┆ 0.0123 ┆ 0.6825 ┆ -0.0291 ┆ 0.0191  │
+│ log_ffd_c ┆ no_assoc           ┆ 12424    ┆ 0.0011   ┆ 0.0101 ┆ 0.9118 ┆ -0.0186 ┆ 0.0209  │
+│ log_ffd_c ┆ sentence_surprisal ┆ 12424    ┆ -0.0062  ┆ 0.0124 ┆ 0.6134 ┆ -0.0305 ┆ 0.0180  │
+│ log_ffd_c ┆ weighted           ┆ 12424    ┆ -0.0007  ┆ 0.0122 ┆ 0.9521 ┆ -0.0247 ┆ 0.0233  │
+│ log_ffd_c ┆ min5_readers       ┆ 11434    ┆ 0.0001   ┆ 0.0127 ┆ 0.9950 ┆ -0.0247 ┆ 0.0249  │
+│ log_gd_c  ┆ main               ┆ 12424    ┆ -0.0063  ┆ 0.0146 ┆ 0.6677 ┆ -0.0350 ┆ 0.0224  │
+│ log_gd_c  ┆ no_assoc           ┆ 12424    ┆ 0.0014   ┆ 0.0120 ┆ 0.9080 ┆ -0.0221 ┆ 0.0249  │
+│ log_gd_c  ┆ sentence_surprisal ┆ 12424    ┆ -0.0078  ┆ 0.0147 ┆ 0.5975 ┆ -0.0366 ┆ 0.0211  │
+│ log_gd_c  ┆ weighted           ┆ 12424    ┆ 0.0010   ┆ 0.0157 ┆ 0.9470 ┆ -0.0296 ┆ 0.0317  │
+│ log_gd_c  ┆ min5_readers       ┆ 11434    ┆ -0.0021  ┆ 0.0151 ┆ 0.8873 ┆ -0.0317 ┆ 0.0275  │
+│ skipping  ┆ main               ┆ 12721    ┆ 0.0036   ┆ 0.0666 ┆ 0.9565 ┆ -0.1269 ┆ 0.1341  │
+│ skipping  ┆ no_assoc           ┆ 12721    ┆ 0.0138   ┆ 0.0579 ┆ 0.8110 ┆ -0.0996 ┆ 0.1273  │
+│ skipping  ┆ sentence_surprisal ┆ 12721    ┆ 0.0051   ┆ 0.0666 ┆ 0.9393 ┆ -0.1254 ┆ 0.1355  │
+└───────────┴────────────────────┴──────────┴──────────┴────────┴────────┴─────────┴─────────┘
+log_ffd_c residuals: sd 0.140, skew -0.15, excess kurtosis 0.54, |resid| > 4 sd: 4
+  word intercepts: sd 0.0067 (residual sd 0.141)
+log_gd_c residuals: sd 0.166, skew 0.09, excess kurtosis 0.46, |resid| > 4 sd: 6
+  word intercepts: sd 0.0107 (residual sd 0.168)
+-> /home/claude/swow-network/results/tables/model_checks_vif_en.csv
+-> /home/claude/swow-network/results/tables/model_checks_switch_en.csv
+-> /home/claude/swow-network/results/figures/model_residuals_en.png

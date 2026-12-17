@@ -1,0 +1,3 @@
+active partition: Leiden gamma=4, best of 30 runs; SWOW R1 cue graph; igraph 1.0.0; cues only
+12,217 words in 123 communities (12,217 cue) -> /home/claude/swow-network/data/interim/communities/partition_en.parquet
+now rerun the scripts from 05_switch_variable.py on (without --provisional)

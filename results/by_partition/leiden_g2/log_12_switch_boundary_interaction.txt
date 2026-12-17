@@ -1,0 +1,13 @@
+
+##### all classes: within 12,721 pairs, stay rate 0.056; across 4,736 pairs, stay rate 0.051
+  log_ffd_c: within sentence +0.37% (-0.81 to +1.57, p 0.538); across +1.05% (-1.04 to +3.17, p 0.328); difference p 0.571
+  log_gd_c: within sentence -0.34% (-1.74 to +1.09, p 0.643); across -0.93% (-3.36 to +1.55, p 0.458); difference p 0.667
+
+##### noun -> noun: within 3,682 pairs, stay rate 0.070; across 3,329 pairs, stay rate 0.058
+  log_ffd_c: within sentence +1.32% (-0.69 to +3.37, p 0.199); across +2.35% (-0.12 to +4.88, p 0.062); difference p 0.504
+  log_gd_c: within sentence +1.97% (-0.50 to +4.49, p 0.119); across +0.89% (-2.07 to +3.93, p 0.560); difference p 0.564
+
+##### verb -> verb: within 3,622 pairs, stay rate 0.051; across 4,040 pairs, stay rate 0.069
+  log_ffd_c: within sentence -0.79% (-3.01 to +1.48, p 0.491); across -1.51% (-3.54 to +0.56, p 0.151); difference p 0.620
+  log_gd_c: within sentence -0.12% (-2.75 to +2.58, p 0.927); across -1.36% (-3.75 to +1.10, p 0.276); difference p 0.473
+-> /home/claude/swow-network/results/tables/switch_boundary_interaction_en.csv

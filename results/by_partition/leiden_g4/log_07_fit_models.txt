@@ -1,0 +1,92 @@
+model table: 12,721 tokens, 2,632 SWOW words
+predictors: switch, repetition, surprisal_context_z, zipf_frequency_z, word_length_z, assoc_strength_z, log_degree_z
+
+=== log_ffd_c: linear mixed model, random intercept per SWOW word ===
+            Mixed Linear Model Regression Results
+==============================================================
+Model:               MixedLM   Dependent Variable:   log_ffd_c
+No. Observations:    12424     Method:               REML     
+No. Groups:          2627      Scale:                0.0200   
+Min. group size:     1         Log-Likelihood:       6495.8085
+Max. group size:     122       Converged:            Yes      
+Mean group size:     4.7                                      
+--------------------------------------------------------------
+                    Coef.  Std.Err.   z    P>|z| [0.025 0.975]
+--------------------------------------------------------------
+Intercept           -0.013    0.007 -1.783 0.075 -0.027  0.001
+switch               0.001    0.007  0.108 0.914 -0.014  0.015
+repetition          -0.004    0.028 -0.157 0.875 -0.060  0.051
+surprisal_context_z  0.020    0.001 13.306 0.000  0.017  0.023
+zipf_frequency_z    -0.009    0.002 -4.413 0.000 -0.013 -0.005
+word_length_z       -0.002    0.002 -0.902 0.367 -0.005  0.002
+assoc_strength_z    -0.001    0.001 -0.667 0.505 -0.004  0.002
+log_degree_z        -0.006    0.002 -3.545 0.000 -0.010 -0.003
+Group Var            0.001    0.001                           
+==============================================================
+
+converged: True; warnings: ['The MLE may be on the boundary of the parameter space.', 'The MLE may be on the boundary of the parameter space.']
+switch: +0.0008 log units = +0.08% (95% CI -1.37% to +1.55%)
+
+=== log_gd_c: linear mixed model, random intercept per SWOW word ===
+            Mixed Linear Model Regression Results
+==============================================================
+Model:               MixedLM   Dependent Variable:   log_gd_c 
+No. Observations:    12424     Method:               REML     
+No. Groups:          2627      Scale:                0.0281   
+Min. group size:     1         Log-Likelihood:       4350.9407
+Max. group size:     122       Converged:            Yes      
+Mean group size:     4.7                                      
+--------------------------------------------------------------
+                    Coef.  Std.Err.   z    P>|z| [0.025 0.975]
+--------------------------------------------------------------
+Intercept           -0.020    0.009 -2.280 0.023 -0.037 -0.003
+switch              -0.008    0.009 -0.940 0.347 -0.026  0.009
+repetition          -0.003    0.034 -0.082 0.934 -0.069  0.063
+surprisal_context_z  0.026    0.002 14.594 0.000  0.022  0.029
+zipf_frequency_z    -0.016    0.002 -6.614 0.000 -0.021 -0.012
+word_length_z        0.038    0.002 17.907 0.000  0.034  0.043
+assoc_strength_z    -0.002    0.002 -1.128 0.259 -0.005  0.001
+log_degree_z        -0.007    0.002 -3.112 0.002 -0.011 -0.003
+Group Var            0.001    0.001                           
+==============================================================
+
+converged: True; warnings: ['The MLE may be on the boundary of the parameter space.', 'The MLE may be on the boundary of the parameter space.']
+switch: -0.0083 log units = -0.83% (95% CI -2.53% to +0.91%)
+
+=== skipping: binomial GLM, SEs clustered by SWOW word ===
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:           ['y1', 'y2']   No. Observations:                12721
+Model:                            GLM   Df Residuals:                    12713
+Model Family:                Binomial   Df Model:                            7
+Link Function:                  Logit   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -28644.
+Date:                Thu, 17 Dec 2026   Deviance:                       21864.
+Time:                        00:51:48   Pearson chi2:                 2.04e+04
+No. Iterations:                     5   Pseudo R-squ. (CS):             0.5965
+Covariance Type:              cluster                                         
+=======================================================================================
+                          coef    std err          z      P>|z|      [0.025      0.975]
+---------------------------------------------------------------------------------------
+Intercept              -0.5452      0.041    -13.232      0.000      -0.626      -0.464
+switch                  0.0130      0.042      0.313      0.754      -0.069       0.095
+repetition             -0.0259      0.129     -0.200      0.841      -0.280       0.228
+surprisal_context_z    -0.0264      0.008     -3.145      0.002      -0.043      -0.010
+zipf_frequency_z        0.0735      0.012      6.049      0.000       0.050       0.097
+word_length_z          -0.5140      0.011    -47.515      0.000      -0.535      -0.493
+assoc_strength_z       -0.0015      0.008     -0.198      0.843      -0.016       0.013
+log_degree_z            0.0103      0.011      0.945      0.345      -0.011       0.032
+=======================================================================================
+switch: odds ratio 1.013
+
+-> /home/claude/swow-network/results/tables/models_en.csv
+shape: (3, 8)
+┌───────────┬────────┬──────────┬────────┬─────────┬────────┬─────────┬─────────┐
+│ outcome   ┆ term   ┆ estimate ┆ se     ┆ z       ┆ p      ┆ ci_low  ┆ ci_high │
+│ ---       ┆ ---    ┆ ---      ┆ ---    ┆ ---     ┆ ---    ┆ ---     ┆ ---     │
+│ str       ┆ str    ┆ f64      ┆ f64    ┆ f64     ┆ f64    ┆ f64     ┆ f64     │
+╞═══════════╪════════╪══════════╪════════╪═════════╪════════╪═════════╪═════════╡
+│ log_ffd_c ┆ switch ┆ 0.0008   ┆ 0.0074 ┆ 0.1078  ┆ 0.9142 ┆ -0.0138 ┆ 0.0154  │
+│ log_gd_c  ┆ switch ┆ -0.0083  ┆ 0.0088 ┆ -0.9400 ┆ 0.3472 ┆ -0.0256 ┆ 0.0090  │
+│ skipping  ┆ switch ┆ 0.0130   ┆ 0.0417 ┆ 0.3130  ┆ 0.7543 ┆ -0.0687 ┆ 0.0947  │
+└───────────┴────────┴──────────┴────────┴─────────┴────────┴─────────┴─────────┘
